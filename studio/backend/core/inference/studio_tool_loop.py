@@ -198,6 +198,13 @@ _TOOL_APPROVAL_FLUSH_DELAY_S = 0.05
 # A stall after a tool ran costs a re-run on retry, so allow one, as locally.
 _MAX_POST_TOOL_REPROMPTS = 1
 
+# After a real tool, the next round sees the pre-tool text as history, not as its
+# own partial answer, and re-answers instead of continuing. One line fixes the seam.
+_POST_TOOL_STEER = (
+    "You are the assistant in this exchange. Continue from your previous "
+    "message; do not repeat what you already said."
+)
+
 # Sum these, not overwrite: the frontend reads the cache slice, pricing the reasoning slice.
 _USAGE_DETAIL_FIELDS = (
     "prompt_tokens_details",
@@ -2598,6 +2605,8 @@ async def _stream_with_studio_tools(
             max_reprompts = _MAX_POST_TOOL_REPROMPTS
             reprompts = 0
             fruitless_turns = 0
+            if reply_before_tools.strip():
+                _append_user_turn(conversation, _POST_TOOL_STEER)
         # A listing released in this round still owes the model the declared tools.
         elif (
             not (held and controller.release_mcp_listing)
