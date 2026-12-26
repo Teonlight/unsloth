@@ -38,6 +38,7 @@ export interface SidebarCustomSection {
 
 export const PROJECTS_SECTION_KEY = "projects";
 export const PINNED_SECTION_KEY = "pinned";
+export const GROUPS_SECTION_KEY = "groups";
 
 // Prefixed so a hand-edited section id cannot collide with the fixed scopes.
 const CUSTOM_SECTION_PREFIX = "section:";
@@ -59,12 +60,15 @@ export function resolveSectionOrder(
   customSections: readonly SidebarCustomSection[],
 ): string[] {
   const customIds = customSections.map((section) => section.id);
-  const valid = new Set([PINNED_SECTION_KEY, PROJECTS_SECTION_KEY, ...customIds]);
+  const valid = new Set([PINNED_SECTION_KEY, GROUPS_SECTION_KEY, PROJECTS_SECTION_KEY, ...customIds]);
   const out: string[] = [];
   for (const key of saved) {
     if (valid.has(key) && !out.includes(key)) out.push(key);
   }
   if (!out.includes(PINNED_SECTION_KEY)) out.unshift(PINNED_SECTION_KEY);
+  // Groups sit directly under Pinned, ahead of everything else.
+  const pinned = out.indexOf(PINNED_SECTION_KEY);
+  if (!out.includes(GROUPS_SECTION_KEY)) out.splice(pinned + 1, 0, GROUPS_SECTION_KEY);
   for (const id of customIds) {
     if (out.includes(id)) continue;
     const projects = out.indexOf(PROJECTS_SECTION_KEY);
@@ -388,7 +392,7 @@ export function mergePersistedOrganization(
       const entry = raw as Partial<SidebarCustomSection>;
       if (typeof entry.id !== "string" || !entry.id || seen.has(entry.id)) continue;
       // A section keyed like Pinned or Projects would be drawn as them and hide its rows.
-      if (entry.id === PINNED_SECTION_KEY || entry.id === PROJECTS_SECTION_KEY) continue;
+      if (entry.id === PINNED_SECTION_KEY || entry.id === GROUPS_SECTION_KEY || entry.id === PROJECTS_SECTION_KEY) continue;
       const name =
         typeof entry.name === "string" ? normalizeSectionName(entry.name) : "";
       if (!name) continue;
@@ -418,6 +422,7 @@ export function mergePersistedOrganization(
           (saved.hiddenSections as unknown[]).filter(
             (key): key is string =>
               key === PROJECTS_SECTION_KEY ||
+              key === GROUPS_SECTION_KEY ||
               (typeof key === "string" && seen.has(key)),
           ),
         ),

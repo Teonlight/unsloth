@@ -12,6 +12,7 @@ import { Route as monitorRoute } from "./routes/monitor";
 import { Route as dataRecipesRoute } from "./routes/data-recipes";
 import { Route as dataRecipeRoute } from "./routes/data-recipes.$recipeId";
 import { Route as chatRoute } from "./routes/chat";
+import { Route as groupRoute } from "./routes/group.$groupId";
 import { Route as exportRoute } from "./routes/export";
 import { Route as imagesRoute } from "./routes/images";
 import { Route as videoRoute } from "./routes/video";
@@ -40,6 +41,7 @@ const routeTree = rootRoute.addChildren([
   settingsRoute,
   studioRoute,
   chatRoute,
+  groupRoute,
   projectsRoute,
   libraryRoute,
   tasksRoute,

@@ -6,6 +6,8 @@ export type ChatSearch = {
   compare?: string;
   new?: string;
   project?: string;
+  /** A second chat shown beside the open one, in its own runtime pane. */
+  split?: string;
   live?: boolean;
   q?: string;
 };
@@ -24,6 +26,7 @@ export function validateChatSearch(
     compare: typeof search.compare === "string" ? search.compare : undefined,
     new: typeof search.new === "string" ? search.new : undefined,
     project: typeof search.project === "string" ? search.project : undefined,
+    split: typeof search.split === "string" ? search.split : undefined,
     live: search.live === true ? true : undefined,
     q: queryParam(search),
   };
