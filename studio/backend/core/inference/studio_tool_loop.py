@@ -199,7 +199,8 @@ _TOOL_APPROVAL_FLUSH_DELAY_S = 0.05
 _MAX_POST_TOOL_REPROMPTS = 1
 
 # After a real tool, the next round sees the pre-tool text as history, not as its
-# own partial answer, and re-answers instead of continuing. One line fixes the seam.
+# own partial answer, and re-answers instead of continuing. The steer rides on the
+# last tool result, so it never reads as a user message.
 _POST_TOOL_STEER = (
     "You are the assistant in this exchange. Continue from your previous "
     "message; do not repeat what you already said."
@@ -2581,6 +2582,12 @@ async def _stream_with_studio_tools(
                 assistant_message,
                 continue_final_message = resumes_partial,
             )
+        if turn_executed_real_tool and reply_before_tools.strip() and tool_messages:
+            last_result = tool_messages[-1]
+            if isinstance(last_result, dict) and last_result.get("role") == "tool":
+                last_result["content"] = with_appended_text(
+                    last_result.get("content") or "", f"\n\n{_POST_TOOL_STEER}"
+                )
         conversation.extend(tool_messages)
         # After the results so a no-op never splits a call from them; merged to keep roles alternating.
         _append_user_turn(
@@ -2605,8 +2612,6 @@ async def _stream_with_studio_tools(
             max_reprompts = _MAX_POST_TOOL_REPROMPTS
             reprompts = 0
             fruitless_turns = 0
-            if reply_before_tools.strip():
-                _append_user_turn(conversation, _POST_TOOL_STEER)
         # A listing released in this round still owes the model the declared tools.
         elif (
             not (held and controller.release_mcp_listing)
