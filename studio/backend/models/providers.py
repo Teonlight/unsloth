@@ -326,6 +326,10 @@ class ProviderCreate(ExtraHeadersMixin, AutoCompactPercentMixin, FirstTokenTimeo
         False,
         description = "Keep this connection's MCP tool list fixed and add new matches after the message",
     )
+    tool_result_only_continuation: bool = Field(
+        False,
+        description = "Custom connections only: continue tool rounds from tool results alone, without appending a user message",
+    )
 
 
 class ProviderUpdate(ExtraHeadersMixin, AutoCompactPercentMixin, FirstTokenTimeoutMixin):
@@ -398,6 +402,10 @@ class ProviderUpdate(ExtraHeadersMixin, AutoCompactPercentMixin, FirstTokenTimeo
     hold_mcp_tools: Optional[bool] = Field(
         None,
         description = "Keep this connection's MCP tool list fixed and add new matches after the message",
+    )
+    tool_result_only_continuation: Optional[bool] = Field(
+        None,
+        description = "Custom connections only: continue tool rounds from tool results alone, without appending a user message",
     )
 
 
@@ -479,6 +487,10 @@ class ProviderResponse(BaseModel):
     hold_mcp_tools: bool = Field(
         False,
         description = "Keep this connection's MCP tool list fixed and add new matches after the message",
+    )
+    tool_result_only_continuation: bool = Field(
+        False,
+        description = "Custom connections only: continue tool rounds from tool results alone, without appending a user message",
     )
     shared_by_owner: bool = Field(
         False,

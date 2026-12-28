@@ -200,6 +200,7 @@ export interface ExternalRoutingFields {
   provider_api_type: "chat_completions" | "responses";
   provider_reasoning_config?: CustomReasoningConfig;
   provider_request_usage?: true;
+  provider_tool_result_only_continuation?: true;
   encrypted_api_key?: string;
   extra_headers?: Record<string, string>;
 }
@@ -268,6 +269,9 @@ export async function buildExternalRoutingFields(
     ...(reasoningConfig?.enabled ? { provider_reasoning_config: reasoningConfig } : {}),
     ...(provider.providerType === "custom" && provider.requestUsage === true
       ? { provider_request_usage: true as const }
+      : {}),
+    ...(isCustomProviderType(provider.providerType) && provider.toolResultOnlyContinuation === true
+      ? { provider_tool_result_only_continuation: true as const }
       : {}),
     ...(apiKey
       ? {

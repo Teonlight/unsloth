@@ -3773,6 +3773,10 @@ class ChatCompletionRequest(BaseModel):
         False,
         description = "[x-unsloth] Ask a Custom endpoint for streamed usage; saved provider configuration takes precedence.",
     )
+    provider_tool_result_only_continuation: bool = Field(
+        False,
+        description = "[x-unsloth] Continue Custom tool rounds from tool results alone, without appending a user message; saved provider configuration takes precedence.",
+    )
     provider_type: Optional[str] = Field(
         None,
         description = "[x-unsloth] Provider type (e.g. 'openai', 'mistral'). Used if provider_id is not set.",

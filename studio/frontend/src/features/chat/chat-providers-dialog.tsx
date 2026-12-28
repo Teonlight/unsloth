@@ -525,6 +525,7 @@ export function ChatProvidersSettings({
   const [autoReloadModels, setAutoReloadModels] = useState(false);
   const [sharedDraft, setSharedDraft] = useState(false);
   const [requestUsage, setRequestUsage] = useState(false);
+  const [toolResultOnlyContinuation, setToolResultOnlyContinuation] = useState(false);
   const [remoteToolsOnly, setRemoteToolsOnly] = useState(false);
   const [holdMcpTools, setHoldMcpTools] = useState(false);
   const isRemoteUnsloth = providerType === REMOTE_UNSLOTH_PROVIDER_TYPE;
@@ -1028,6 +1029,7 @@ export function ChatProvidersSettings({
     setNewModelCheckDraft("daily");
     setSharedDraft(false);
     setRequestUsage(false);
+    setToolResultOnlyContinuation(false);
     setRemoteToolsOnly(false);
     setHoldMcpTools(false);
     modelFieldsAtOpenRef.current = null;
@@ -1585,6 +1587,7 @@ export function ChatProvidersSettings({
         extraHeaders,
         ...(showShareToggle && sharedDraft ? { shared: true } : {}),
         ...(showCustomReasoning && requestUsage ? { requestUsage: true } : {}),
+        ...(isCustomProvider && toolResultOnlyContinuation ? { toolResultOnlyContinuation: true } : {}),
         ...(isRemoteUnsloth && remoteToolsOnly ? { remoteToolsOnly: true } : {}),
         ...(showHoldMcpTools && holdMcpTools ? { holdMcpTools: true } : {}),
         apiKey: apiKey.trim(),
@@ -1788,6 +1791,9 @@ export function ChatProvidersSettings({
         ...(showCustomReasoning && requestUsage !== (existing.requestUsage === true)
           ? { requestUsage }
           : {}),
+        ...(isCustomProvider && toolResultOnlyContinuation !== (existing.toolResultOnlyContinuation === true)
+          ? { toolResultOnlyContinuation }
+          : {}),
         ...(isRemoteUnsloth && remoteToolsOnly !== (existing.remoteToolsOnly === true)
           ? { remoteToolsOnly }
           : {}),
@@ -1966,6 +1972,7 @@ export function ChatProvidersSettings({
     setNewModelCheckDraft(newModelCheckOf(provider));
     setSharedDraft(provider.shared === true);
     setRequestUsage(provider.requestUsage === true);
+    setToolResultOnlyContinuation(provider.toolResultOnlyContinuation === true);
     setRemoteToolsOnly(provider.remoteToolsOnly === true);
     setHoldMcpTools(provider.holdMcpTools === true);
     modelFieldsAtOpenRef.current = null;
@@ -1980,6 +1987,7 @@ export function ChatProvidersSettings({
         provider.reasoningConfig?.enabled === true ||
         provider.isReasoningModel === true ||
         provider.requestUsage === true ||
+        provider.toolResultOnlyContinuation === true ||
         provider.remoteToolsOnly === true ||
         provider.holdMcpTools === true ||
         provider.autoReloadModels === true ||
@@ -2736,6 +2744,31 @@ export function ChatProvidersSettings({
                 checked={holdMcpTools}
                 onCheckedChange={setHoldMcpTools}
                 aria-describedby="provider-hold-mcp-tools-help"
+              />
+            </div>
+          ) : null}
+          {isCustomProvider ? (
+            <div className="flex items-start justify-between gap-4 py-3">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <Label
+                  htmlFor="provider-tool-result-only-continuation"
+                  className="text-sm font-medium"
+                >
+                  {t("settings.apiKeys.toolResultOnlyContinuation.label")}
+                </Label>
+                <p
+                  id="provider-tool-result-only-continuation-help"
+                  className="text-xs leading-snug text-muted-foreground"
+                >
+                  {t("settings.apiKeys.toolResultOnlyContinuation.description")}
+                </p>
+              </div>
+              <Switch
+                className="mt-[var(--ui-title-cap-inset)]"
+                id="provider-tool-result-only-continuation"
+                checked={toolResultOnlyContinuation}
+                onCheckedChange={setToolResultOnlyContinuation}
+                aria-describedby="provider-tool-result-only-continuation-help"
               />
             </div>
           ) : null}

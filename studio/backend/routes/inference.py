@@ -35438,6 +35438,7 @@ async def _proxy_to_external_provider(
     api_type = payload.provider_api_type
     reasoning_config = normalize_provider_reasoning_config(payload.provider_reasoning_config)
     request_usage = payload.provider_request_usage
+    tool_result_only_continuation = payload.provider_tool_result_only_continuation
     extra_headers: Optional[dict] = None
     saved_provider_snapshot: Optional[dict] = None
 
@@ -35447,10 +35448,12 @@ async def _proxy_to_external_provider(
         api_type = "chat_completions"
         reasoning_config = None
         request_usage = False
+        tool_result_only_continuation = False
     elif payload.provider_id and (
         not payload.encrypted_api_key
         or payload.provider_reasoning_config is not None
         or payload.provider_request_usage
+        or payload.provider_tool_result_only_continuation
     ):
         config = await asyncio.to_thread(providers_db.get_provider, payload.provider_id)
         if config is None:
@@ -35473,6 +35476,7 @@ async def _proxy_to_external_provider(
         api_type = config.get("api_type", "chat_completions")
         reasoning_config = normalize_provider_reasoning_config(config.get("reasoning_config"))
         request_usage = bool(config.get("request_usage"))
+        tool_result_only_continuation = bool(config.get("tool_result_only_continuation"))
         extra_headers = config.get("extra_headers")
 
     # With an explicit key, headers come from the request, not the saved row.
@@ -36211,6 +36215,7 @@ async def _proxy_to_external_provider(
                 "reasoning_config",
                 "request_usage",
                 "remote_tools_only",
+                "tool_result_only_continuation",
             )
             if current is None or any(
                 current.get(field) != saved_provider_snapshot.get(field) for field in routing_fields
@@ -37107,6 +37112,7 @@ async def _proxy_to_external_provider(
                     stream = True,
                     native_tool_format = native,
                     thought_closers_for = thought_closers_for,
+                    tool_result_only_continuation = tool_result_only_continuation,
                     **_provider_kwargs,
                 )
             gen = stream_with_studio_tools(

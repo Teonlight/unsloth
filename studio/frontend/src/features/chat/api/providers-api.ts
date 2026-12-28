@@ -68,6 +68,7 @@ export interface ProviderConfig {
   extra_headers?: Record<string, string>;
   shared?: boolean;
   request_usage?: boolean;
+  tool_result_only_continuation?: boolean;
   remote_tools_only?: boolean;
   hold_mcp_tools?: boolean;
   shared_by_owner?: boolean;
@@ -256,6 +257,7 @@ export async function createProviderConfig(payload: {
   extraHeaders?: Record<string, string>;
   shared?: boolean;
   requestUsage?: boolean;
+  toolResultOnlyContinuation?: boolean;
   remoteToolsOnly?: boolean;
   holdMcpTools?: boolean;
   apiKey?: string;
@@ -302,6 +304,9 @@ export async function createProviderConfig(payload: {
         ...(payload.requestUsage === undefined
           ? {}
           : { request_usage: payload.requestUsage }),
+        ...(payload.toolResultOnlyContinuation === undefined
+          ? {}
+          : { tool_result_only_continuation: payload.toolResultOnlyContinuation }),
         ...(payload.remoteToolsOnly === undefined
           ? {}
           : { remote_tools_only: payload.remoteToolsOnly }),
@@ -347,6 +352,7 @@ export async function updateProviderConfig(
     extraHeaders?: Record<string, string>;
     shared?: boolean;
     requestUsage?: boolean;
+    toolResultOnlyContinuation?: boolean;
     remoteToolsOnly?: boolean;
     holdMcpTools?: boolean;
     apiKey?: string;
@@ -397,6 +403,9 @@ export async function updateProviderConfig(
         ...(payload.requestUsage === undefined
           ? {}
           : { request_usage: payload.requestUsage }),
+        ...(payload.toolResultOnlyContinuation === undefined
+          ? {}
+          : { tool_result_only_continuation: payload.toolResultOnlyContinuation }),
         ...(payload.remoteToolsOnly === undefined
           ? {}
           : { remote_tools_only: payload.remoteToolsOnly }),

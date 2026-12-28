@@ -63,6 +63,7 @@ class OAICompatTransport:
         native_tool_format: Any = None,
         prompt_usage = None,
         thought_closers_for: Callable[[dict[str, Any]], tuple[str, ...]] | None = None,
+        tool_result_only_continuation: bool | None = None,
         **request_kwargs: Any,
     ) -> None:
         """message_fitter and overflow_refitter: coroutine or async generator yielding lines, then (messages, max_tokens, line)."""
@@ -81,7 +82,12 @@ class OAICompatTransport:
         self.native_tool_format = native_tool_format
         self._thought_closers_for = thought_closers_for
         # Anthropic can leave a hosted call pending; its continuation accepts only tool results.
-        self.tool_result_only_continuation = client.provider_type == "anthropic"
+        # A custom connection opts in per provider, so it never reads as a user message.
+        self.tool_result_only_continuation = (
+            client.provider_type == "anthropic"
+            if tool_result_only_continuation is None
+            else tool_result_only_continuation
+        )
         if self.tool_result_only_continuation and not request_kwargs.get("thread_id"):
             self._request_kwargs["refused_thinking"] = OrderedDict()
         self._initial_message_count: int | None = None

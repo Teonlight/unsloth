@@ -4900,6 +4900,10 @@ export const en = {
         label: "Report token usage",
         description: "Asks the endpoint for exact token counts so the context bar shows real usage. Turn this off if the endpoint rejects requests.",
       },
+      toolResultOnlyContinuation: {
+        label: "Continue tool rounds from tool results only",
+        description: "After a tool runs, the next request ends on the tool result instead of appending a user message. Turn this on if the endpoint rejects a user message after tool results.",
+      },
       remoteToolsOnly: {
         label: "Never run tools on this computer",
         description:

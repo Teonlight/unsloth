@@ -33,6 +33,7 @@ export interface ExternalProviderConfig {
   apiType?: ProviderApiType;
   reasoningConfig?: CustomReasoningConfig;
   requestUsage?: boolean;
+  toolResultOnlyContinuation?: boolean;
   remoteToolsOnly?: boolean;
   holdMcpTools?: boolean;
   decisionsOnly?: boolean;
@@ -177,6 +178,8 @@ export function savedConnectionFields(row: ProviderConfig) {
     compactionMode: normalizeCompactionMode(row.compaction_mode),
     requestUsage:
       row.provider_type === "custom" ? row.request_usage === true : undefined,
+    toolResultOnlyContinuation:
+      isCustomProviderType(row.provider_type) ? row.tool_result_only_continuation === true : undefined,
     remoteToolsOnly: row.remote_tools_only === true,
     holdMcpTools: row.hold_mcp_tools === true,
     hasApiKey: row.has_api_key,
@@ -833,6 +836,9 @@ function normalizeProvider(raw: ExternalProviderConfig): ExternalProviderConfig 
         ? normalizeCustomReasoningConfig(raw.reasoningConfig)
         : undefined,
     requestUsage: providerType === "custom" ? raw.requestUsage === true : undefined,
+    toolResultOnlyContinuation: isCustomProviderType(providerType)
+      ? raw.toolResultOnlyContinuation === true
+      : undefined,
     remoteToolsOnly:
       providerType === REMOTE_UNSLOTH_PROVIDER_TYPE ? raw.remoteToolsOnly === true : undefined,
     models: raw.models

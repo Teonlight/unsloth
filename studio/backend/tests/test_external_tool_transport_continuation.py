@@ -83,6 +83,81 @@ def test_continuation_flags_track_the_trailing_role(monkeypatch, messages, expec
     assert ("add_generation_prompt" in captured["body"]) is expected
 
 
+@pytest.mark.parametrize(
+    "provider_type, override, expected",
+    [
+        ("custom", None, False),
+        ("custom", True, True),
+        ("custom", False, False),
+        ("vllm", True, True),
+        ("anthropic", None, True),
+        ("anthropic", False, False),
+        ("openai", None, False),
+    ],
+)
+def test_tool_result_only_continuation_follows_the_opt_in(provider_type, override, expected):
+    client = ExternalProviderClient(
+        provider_type = provider_type,
+        base_url = "http://self-hosted.example/v1",
+        api_key = "",
+    )
+    transport = OAICompatTransport(
+        client, model = "local-model", tool_result_only_continuation = override
+    )
+    assert transport.tool_result_only_continuation is expected
+
+
+def test_tool_result_only_continuation_folds_a_user_turn_into_the_last_tool_result(monkeypatch):
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(
+            200,
+            content = b'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n',
+            headers = {"content-type": "text/event-stream"},
+        )
+
+    monkeypatch.setattr(
+        ep_mod, "_http_client", httpx.AsyncClient(transport = httpx.MockTransport(handler))
+    )
+    client = ExternalProviderClient(
+        provider_type = "custom", base_url = "http://self-hosted.example/v1", api_key = ""
+    )
+    transport = OAICompatTransport(
+        client, model = "local-model", tool_result_only_continuation = True
+    )
+
+    async def run():
+        async for _ in transport.stream(
+            messages = [{"role": "user", "content": "search the docs"}],
+            tools = None,
+            tool_choice = "auto",
+            cancel_event = threading.Event(),
+        ):
+            pass
+        async for _ in transport.stream(
+            messages = _USER_TAIL,
+            tools = None,
+            tool_choice = "auto",
+            cancel_event = threading.Event(),
+        ):
+            pass
+        await client.close()
+
+    _drive(run())
+    assert [message["role"] for message in bodies[1]["messages"]] == [
+        "user",
+        "assistant",
+        "assistant",
+        "tool",
+    ]
+    assert bodies[1]["messages"][-1]["content"] == [
+        {"type": "text", "text": "result text"},
+        {"type": "text", "text": "That tool could not run."},
+    ]
+
+
 def test_every_round_is_fitted_again(monkeypatch):
     bodies: list[dict] = []
 

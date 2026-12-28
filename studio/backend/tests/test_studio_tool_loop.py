@@ -93,9 +93,11 @@ class FakeTransport:
         turns,
         *,
         heals = True,
+        tool_result_only_continuation = False,
     ):
         self.turns = [list(turn) for turn in turns]
         self.heals_text_tool_calls = heals
+        self.tool_result_only_continuation = tool_result_only_continuation
         self.requests: list[dict] = []
 
     def stream(self, *, messages, tools, tool_choice, cancel_event):
@@ -2087,6 +2089,40 @@ def test_conversation_roles_stay_alternating_for_a_strict_server(executed):
 
     roles = [m["role"] for m in transport.requests[1]["messages"]]
     assert all(not (a == "user" and b == "user") for a, b in zip(roles, roles[1:])), roles
+
+
+@pytest.mark.parametrize("tool_result_only", [False, True])
+def test_a_no_op_call_ends_on_a_tool_result_only_when_opted_in(executed, tool_result_only):
+    transport = FakeTransport(
+        [
+            [
+                _sse(
+                    {
+                        "tool_calls": [
+                            {
+                                "index": 0,
+                                "id": "c1",
+                                "function": {"name": "not_a_tool", "arguments": "{}"},
+                            }
+                        ]
+                    }
+                ),
+                _sse(finish = "tool_calls"),
+                _DONE,
+            ],
+            [_sse({"content": "ok"}), _sse(finish = "stop"), _DONE],
+        ],
+        tool_result_only_continuation = tool_result_only,
+    )
+    _run(transport)
+
+    follow_up = transport.requests[1]["messages"]
+    if tool_result_only:
+        assert follow_up[-1]["role"] == "tool"
+        assert follow_up[-1]["tool_call_id"] == "c1"
+        assert [message["role"] for message in follow_up].count("user") == 1
+    else:
+        assert follow_up[-1]["role"] == "user"
 
 
 def test_gemini_thought_signature_is_replayed_on_the_assistant_turn(executed):

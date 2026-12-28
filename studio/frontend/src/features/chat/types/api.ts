@@ -748,6 +748,7 @@ export interface OpenAIChatCompletionsRequest {
   provider_api_type?: "chat_completions" | "responses";
   provider_reasoning_config?: CustomReasoningConfig;
   provider_request_usage?: boolean;
+  provider_tool_result_only_continuation?: boolean;
   enable_prompt_caching?: boolean | string | null;
   openai_code_exec_container_id?: string | null;
   anthropic_code_exec_container_id?: string | null;

@@ -138,6 +138,31 @@ def test_custom_request_usage_round_trip(isolated_providers_db: Path):
     assert providers_db.get_provider("custom1")["request_usage"] is False
 
 
+def test_custom_tool_result_only_continuation_round_trip(isolated_providers_db: Path):
+    providers_db.create_provider(
+        id = "custom1",
+        provider_type = "custom",
+        display_name = "Custom",
+        base_url = "https://example.com/v1",
+    )
+    assert providers_db.get_provider("custom1")["tool_result_only_continuation"] is False
+    providers_db.create_provider(
+        id = "custom2",
+        provider_type = "custom",
+        display_name = "Custom",
+        base_url = "https://example.com/v1",
+        tool_result_only_continuation = True,
+    )
+    assert providers_db.get_provider("custom2")["tool_result_only_continuation"] is True
+
+    assert providers_db.update_provider(id = "custom1", tool_result_only_continuation = True)
+    assert providers_db.get_provider("custom1")["tool_result_only_continuation"] is True
+    assert providers_db.update_provider(id = "custom1", display_name = "Renamed")
+    assert providers_db.get_provider("custom1")["tool_result_only_continuation"] is True
+    assert providers_db.update_provider(id = "custom1", tool_result_only_continuation = False)
+    assert providers_db.get_provider("custom1")["tool_result_only_continuation"] is False
+
+
 def test_typed_model_ids_round_trip(isolated_providers_db: Path):
     # Endpoints that list only loaded models: "big" was typed by hand and is loaded right now.
     providers_db.create_provider(
@@ -214,6 +239,7 @@ def test_each_field_updates_only_its_own_column(isolated_providers_db: Path):
         ("request_usage", "request_usage", False, 0),
         ("remote_tools_only", "remote_tools_only", True, 1),
         ("hold_mcp_tools", "hold_mcp_tools", True, 1),
+        ("tool_result_only_continuation", "tool_result_only_continuation", True, 1),
     ]
     clearable = [
         ("max_output_tokens", "max_output_tokens", 7, 7),

@@ -209,6 +209,10 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE llm_providers ADD COLUMN hold_mcp_tools INTEGER NOT NULL DEFAULT 0"
         )
+    if "tool_result_only_continuation" not in existing_cols:
+        conn.execute(
+            "ALTER TABLE llm_providers ADD COLUMN tool_result_only_continuation INTEGER NOT NULL DEFAULT 0"
+        )
     # ALTER TABLE persists independently in SQLite, but its one-time data migration does not.
     conn.commit()
 
@@ -278,6 +282,7 @@ def create_provider(
     first_token_timeout_minutes: Optional[int] = None,
     remote_tools_only: bool = False,
     hold_mcp_tools: bool = False,
+    tool_result_only_continuation: bool = False,
     *,
     connection: sqlite3.Connection | None = None,
 ) -> None:
@@ -295,9 +300,9 @@ def create_provider(
                 reasoning_config_json, extra_headers_json, shared, auto_compact_tokens,
                 compaction_mode, auto_compact_percent, auto_compact_percent_by_model_json,
                 manual_models_json, request_usage, first_token_timeout_minutes,
-                remote_tools_only, hold_mcp_tools, created_at, updated_at
+                remote_tools_only, hold_mcp_tools, tool_result_only_continuation, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 id,
@@ -320,6 +325,7 @@ def create_provider(
                 first_token_timeout_minutes,
                 1 if remote_tools_only else 0,
                 1 if hold_mcp_tools else 0,
+                1 if tool_result_only_continuation else 0,
                 now,
                 now,
             ),
@@ -354,6 +360,7 @@ def update_provider(
     first_token_timeout_minutes: int | None | object = _UNSET,
     remote_tools_only: bool | None = None,
     hold_mcp_tools: bool | None = None,
+    tool_result_only_continuation: bool | None = None,
 ) -> bool:
     """Update fields on an existing provider. Returns True if a row was updated."""
     values: dict[str, Any] = {}
@@ -369,6 +376,7 @@ def update_provider(
         ("request_usage", request_usage, bool),
         ("remote_tools_only", remote_tools_only, bool),
         ("hold_mcp_tools", hold_mcp_tools, bool),
+        ("tool_result_only_continuation", tool_result_only_continuation, bool),
     ):
         if value is not None:
             values[column] = encode(value) if encode else value
@@ -437,6 +445,7 @@ def _row_to_provider(row: sqlite3.Row) -> dict:
     data["request_usage"] = bool(data.get("request_usage"))
     data["remote_tools_only"] = bool(data.get("remote_tools_only"))
     data["hold_mcp_tools"] = bool(data.get("hold_mcp_tools"))
+    data["tool_result_only_continuation"] = bool(data.get("tool_result_only_continuation"))
     return data
 
 
